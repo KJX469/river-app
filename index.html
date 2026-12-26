@@ -1,0 +1,609 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>River</title>
+<meta name="description" content="A music player for Mac and Windows. Every song leads somewhere new.">
+<meta name="theme-color" content="#050507">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;900&family=Hanken+Grotesk:wght@400;500&family=Newsreader:ital,opsz,wght@1,6..72,300&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#050507;--ink:#eef0f4;--dim:rgba(238,240,244,.56);--line:rgba(238,240,244,.14);--new:#2fd0c4;--g:max(5vw,16px)}
+*{box-sizing:border-box;margin:0;min-width:0}
+html{background:var(--bg)}
+body{background:var(--bg);color:var(--ink);font:17px/1.5 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--new);outline-offset:3px;border-radius:999px}
+
+.nav{position:fixed;inset:0 0 auto;z-index:20;display:flex;justify-content:space-between;align-items:center;padding:20px var(--g);font-family:Archivo,sans-serif;pointer-events:none}
+.nav>*{pointer-events:auto}
+.nav b{font-weight:900;font-size:30px;letter-spacing:-.035em;line-height:1}
+.nav .r{display:flex;align-items:center;gap:18px}
+.nav .gh{display:inline-flex;align-items:center;gap:8px;color:var(--dim);text-decoration:none;font-weight:500;font-size:15px;transition:color .2s}
+.nav .gh:hover{color:var(--ink)}
+.nav .gh svg{width:18px;height:18px}
+.nav .pill{font:600 13px Archivo,sans-serif;text-decoration:none;background:var(--ink);color:var(--bg);padding:7px 14px;border-radius:999px;opacity:0;transform:translateY(-4px);transition:opacity .3s,transform .3s;pointer-events:none}
+.nav .pill.on{opacity:1;transform:none;pointer-events:auto}
+
+#story{position:relative}
+.stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+
+.caps{position:absolute;left:var(--g);top:22vh;width:min(440px,34vw);z-index:6}
+.cap{position:absolute;inset:0 auto auto 0;width:100%;will-change:opacity,transform}
+.tag{font:300 italic clamp(42px,5.4vw,78px)/.98 Newsreader,serif;letter-spacing:-.03em;max-width:11ch}
+.cap h2{font:700 clamp(30px,3.3vw,48px)/1.04 Archivo,sans-serif;letter-spacing:-.035em;max-width:13ch}
+.cap p{color:var(--dim);margin-top:14px;max-width:30ch}
+.cap p em{font-style:normal;color:var(--new)}
+.get{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin-top:28px}
+.btn{display:inline-flex;align-items:center;gap:10px;background:var(--ink);color:var(--bg);padding:14px 24px;border-radius:999px;font:600 15px Archivo,sans-serif;text-decoration:none;white-space:nowrap;border:0;cursor:pointer;transition:transform .2s}
+.btn:hover{transform:scale(1.03)}
+.btn svg{width:14px;height:14px}
+.small{font-size:14px;color:var(--dim)}
+.small a{color:var(--ink);text-underline-offset:3px;text-decoration-color:var(--line)}
+.small a:hover{text-decoration-color:var(--ink)}
+.more{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.bug{background:none;border:1px solid var(--line);color:var(--dim);border-radius:999px;padding:9px 16px;font:500 14px Archivo,sans-serif;cursor:pointer;transition:color .2s,border-color .2s}
+.bug:hover{color:var(--ink);border-color:rgba(238,240,244,.35)}
+
+.cov{border-radius:8px;background:linear-gradient(135deg,var(--a),var(--b));position:relative;overflow:hidden;flex:none}
+.cov::after{content:"";position:absolute;width:70%;aspect-ratio:1;border-radius:50%;left:var(--x,30%);top:var(--y,30%);background:rgba(255,255,255,.22);mix-blend-mode:soft-light}
+
+/* the app window: drawn at 1000x650, scaled as a whole */
+.win{position:absolute;left:0;top:0;width:1000px;height:650px;border-radius:12px;background:#1f2023;border:1px solid #3a3c41;box-shadow:0 60px 120px rgba(0,0,0,.6);overflow:hidden;font-family:Archivo,sans-serif;color:#ecede9;z-index:2;transform-origin:50% 50%;will-change:transform,opacity}
+.win::before{content:"";position:absolute;inset:0;background:radial-gradient(60% 50% at 45% 20%,rgba(131,148,250,.08),transparent 70%);pointer-events:none}
+.wt{height:46px;display:grid;grid-template-columns:200px 1fr 290px;align-items:center;padding:0 14px}
+.wt .dots{display:flex;gap:7px}.wt .dots i{width:11px;height:11px;border-radius:50%}
+.wt .dots i:nth-child(1){background:#ff5f57}.wt .dots i:nth-child(2){background:#febc2e}.wt .dots i:nth-child(3){background:#28c840}
+.wt nav{display:flex;justify-content:center;gap:18px;font-size:13px;font-weight:500;color:#b4b6bb}
+.wt nav b{color:#fff;font-weight:600;box-shadow:0 8px 0 -6px #fff}
+.wt .sr{height:28px;border-radius:7px;background:#2a2b2f;border:1px solid #34363b;font-size:11px;color:#8d9096;display:flex;align-items:center;justify-content:space-between;padding:0 10px}
+.wb{display:grid;grid-template-columns:200px 1fr 210px;gap:18px;padding:12px 18px 0;height:372px}
+.wl h5{font-size:15px;font-weight:700;line-height:1.2;letter-spacing:-.01em}
+.wl .by{font-size:11px;color:#a3a6ac;margin-top:3px}
+.wl .nw{font-size:11px;color:#8394fa;margin-top:4px}
+.wl .icons{display:flex;gap:5px;margin-top:12px}
+.wl .icons i{width:26px;height:26px;border-radius:6px;background:#2a2b2f;display:grid;place-items:center}
+.wl .icons i::after{content:"";width:11px;height:2px;border-radius:2px;background:#b4b6bb;box-shadow:0 -4px 0 #b4b6bb,0 4px 0 #b4b6bb}
+.wl .icons i:first-child::after{width:9px;height:9px;border-radius:50% 50% 0 50%;box-shadow:none;background:none;border:1.5px solid #b4b6bb;transform:rotate(45deg) translate(-1px,-1px)}
+.wl .vol{display:flex;align-items:center;gap:8px;margin-top:14px}
+.wl .vol .tr{flex:1;height:4px;border-radius:3px;background:linear-gradient(90deg,#ecede9 88%,#3a3c41 0)}
+.wl .vol .kn{width:13px;height:13px;border-radius:50%;background:#fff;margin-left:-14px}
+.wl .vol i{width:12px;height:10px;border:1.5px solid #8d9096;border-radius:2px}
+.mod{margin-top:12px;border-radius:8px;background:#17181a;border:1px solid #2c2e32;padding:9px 10px;font:500 9px/1 "SFMono-Regular",ui-monospace,Menlo,monospace;letter-spacing:.08em;color:#8d9096}
+.mod .h{display:flex;justify-content:space-between}
+.mod .h b{color:#f5a524;font-weight:700}
+.mod .h b::before{content:"";display:inline-block;width:4px;height:4px;border-radius:50%;background:#f5a524;opacity:.5;margin-right:6px;vertical-align:1px}
+.leds{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;height:34px;margin-top:10px;align-items:end}
+.leds div{display:flex;flex-direction:column-reverse;gap:2px;height:100%}
+.leds span{height:3px;background:#1f3a24;border-radius:1px}
+.leds span.on{background:#3ddc5a;box-shadow:0 0 4px rgba(61,220,90,.5)}
+.leds span.pk{background:#f5a524}
+.bpm{display:flex;justify-content:space-between;align-items:center;margin-top:8px}
+.bpm b{font-size:13px;color:#f5a524;letter-spacing:0}
+.bpm b small{font-size:7px;margin-left:3px}
+.bpm i{display:inline-block;width:9px;height:4px;margin-left:2px;background:#2d3a2f;border-radius:1px}
+.bpm i.on{background:#3ddc5a}
+.pads{display:flex;justify-content:space-between;align-items:center;margin-top:10px}
+.pads span{display:inline-grid;place-items:center;width:15px;height:15px;border:1px solid #3a3c41;border-radius:3px;margin-right:3px;color:#ecede9}
+.pads span:first-child{border-color:#8394fa}
+.pads em{font-style:normal;border:1px solid #3a3c41;border-radius:3px;padding:3px 5px}
+.lyr{position:relative;overflow:hidden;border-left:1px solid #2a2b2f;padding-left:16px;-webkit-mask-image:linear-gradient(transparent,#000 18%,#000 78%,transparent);mask-image:linear-gradient(transparent,#000 18%,#000 78%,transparent)}
+.lyr .ll{position:absolute;left:16px;right:0;top:0;will-change:transform}
+.lyr p{height:40px;font:700 24px/40px Archivo,sans-serif;letter-spacing:-.02em;color:#5d6066;white-space:nowrap;transition:color .5s}
+.lyr p.on{color:#fff}
+.wr .seg{display:grid;grid-template-columns:repeat(4,1fr);background:#2a2b2f;border-radius:7px;padding:2px;font-size:11px;font-weight:600;color:#b4b6bb;text-align:center}
+.wr .seg span{padding:5px 0;border-radius:5px}
+.wr .seg span:first-child{background:#ecede9;color:#1f2023}
+.wr .ps{margin-top:8px;height:28px;border-radius:7px;background:#26272a;font-size:11px;color:#a3a6ac;display:flex;align-items:center;padding:0 10px}
+.wr .chips{display:flex;gap:5px;margin-top:9px}
+.wr .chips span{font-size:10.5px;font-weight:500;padding:6px 9px;border:1px solid #3a3c41;border-radius:999px;white-space:nowrap}
+.wr h6{font-size:10px;font-weight:500;color:#8d9096;margin-top:14px}
+.wr .pl{display:grid;grid-template-columns:28px 1fr;gap:8px;align-items:center;margin-top:8px}
+.wr .pl .cov{width:28px;height:28px;border-radius:4px}
+.wr .pl b{display:block;font-size:11px;font-weight:600}
+.wr .pl span{font-size:10px;color:#8d9096}
+.wst{position:absolute;left:0;right:0;bottom:0;height:232px}
+.wst .cv{position:absolute;bottom:92px;font-size:10px;white-space:nowrap}
+.wst .cv .cov{border-radius:3px}
+.wst .cv b{display:block;font-size:10.5px;font-weight:600;margin-top:5px}
+.wst .cv span{color:#8d9096}
+.wst .cv.past{opacity:.55}
+.wst .sm{position:absolute;bottom:126px;display:flex;gap:3px}
+.wst .sm .cov{width:30px;height:30px;border-radius:2px}
+.wst .eqc{position:absolute;left:6px;bottom:6px;display:flex;align-items:flex-end;gap:2px;height:10px}
+.wst .eqc i{width:3px;background:#fff;animation:eq .8s ease-in-out infinite alternate}
+.wst .eqc i:nth-child(2){animation-delay:-.3s}.wst .eqc i:nth-child(3){animation-delay:-.55s}
+.wst svg{position:absolute;left:0;bottom:14px;width:1000px;height:64px}
+.wst .ph{position:absolute;bottom:14px;width:2px;height:70px;background:#fff}
+.wst .tm{position:absolute;bottom:80px;transform:translateX(-50%);font:600 11px Archivo,sans-serif;background:#fff;color:#1f2023;border-radius:999px;padding:3px 7px;font-variant-numeric:tabular-nums}
+.wst .ml{position:absolute;bottom:2px;font-size:9px;font-weight:500;color:#b4b6bb;transform:translateX(-50%)}
+.flyer{position:absolute;left:0;top:0;width:100px;height:100px;z-index:4;opacity:0;will-change:transform;transform-origin:0 0;box-shadow:0 20px 50px rgba(0,0,0,.5)}
+
+/* the river of covers */
+.current{position:absolute;inset:0;z-index:1}
+.current .cov{position:absolute;left:0;top:0;width:100px;height:100px;transform-origin:0 0;box-shadow:0 10px 30px rgba(0,0,0,.45);will-change:transform,opacity}
+.current .cov .d{position:absolute;right:8px;top:8px;width:9px;height:9px;border-radius:50%;background:var(--new);z-index:1}
+.current .cov.on{outline:2px solid var(--ink);outline-offset:5px}
+.label{position:absolute;left:0;top:0;z-index:3;font-family:Archivo,sans-serif;font-size:14px;white-space:nowrap;will-change:transform,opacity}
+.label b{display:block;font-weight:600;font-size:16px}
+.label span{color:var(--dim)}
+.label em{font-style:normal;color:var(--new)}
+
+/* the mix and the fork */
+canvas#wave{position:absolute;inset:0;width:100%;height:100%;z-index:1}
+.np{position:absolute;left:0;top:0;z-index:3;display:flex;align-items:center;gap:12px;font-family:Archivo,sans-serif;white-space:nowrap}
+.np .cov{width:44px;height:44px;transition:background .3s}
+.np b{display:block;font-weight:600;font-size:15px}
+.np span{font-size:13px;color:var(--dim)}
+
+/* the queue */
+.queue{position:absolute;z-index:2;overflow:hidden;font-family:Archivo,sans-serif;-webkit-mask-image:linear-gradient(transparent,#000 24%,#000 70%,transparent);mask-image:linear-gradient(transparent,#000 24%,#000 70%,transparent)}
+.queue .list{position:absolute;left:0;right:0;top:0;will-change:transform}
+.queue .it{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:16px;align-items:center;height:68px;padding:0 14px;border-radius:14px}
+.queue .it .cov{width:44px;height:44px}
+.queue .it b{display:block;font-weight:600;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.queue .it span{font-size:13px;color:var(--dim)}
+.queue .it span em{font-style:normal;color:var(--new)}
+.queue .it time{font-size:13px;color:rgba(238,240,244,.45);font-variant-numeric:tabular-nums}
+.queue .it.on{background:rgba(238,240,244,.07)}
+.eq{display:none;align-items:flex-end;gap:2px;height:14px}
+.eq i{width:3px;background:var(--ink);border-radius:1px;animation:eq .8s ease-in-out infinite alternate}
+.eq i:nth-child(2){animation-delay:-.3s}.eq i:nth-child(3){animation-delay:-.55s}
+.it.on .eq{display:flex}.it.on time{display:none}
+@keyframes eq{from{height:25%}to{height:100%}}
+
+/* bug report */
+dialog{margin:auto;width:min(440px,calc(100vw - 32px));padding:0;border:1px solid rgba(238,240,244,.16);border-radius:22px;background:rgba(18,19,26,.78);color:var(--ink);backdrop-filter:blur(30px) saturate(1.4);-webkit-backdrop-filter:blur(30px) saturate(1.4);box-shadow:0 40px 80px rgba(0,0,0,.5)}
+dialog[open]{animation:pop .3s cubic-bezier(.2,.8,.2,1)}
+.how-box ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:14px}
+.how-box ol[hidden]{display:none}
+.how-box li::marker{color:var(--dim)}
+.how-box small{display:block;color:var(--dim);font-size:14px}
+.how-box small a{color:var(--ink)}
+.how-box .cmd{display:flex;align-items:center;gap:10px;margin:8px 0 4px;padding:8px 8px 8px 14px;border:1px solid var(--line);border-radius:12px;background:rgba(5,5,7,.5)}
+.how-box code{flex:1;font:14px ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}
+.how-box .cmd button{flex:none;border:0;border-radius:999px;padding:7px 13px;background:var(--ink);color:var(--bg);font:600 13px Archivo,sans-serif;cursor:pointer}
+.pick{display:flex;gap:6px}
+.pick button{flex:1;border:1px solid var(--line);border-radius:999px;padding:9px;background:none;color:var(--dim);font:500 14px Archivo,sans-serif;cursor:pointer}
+.pick button[aria-pressed=true]{background:rgba(238,240,244,.12);color:var(--ink)}
+dialog::backdrop{background:rgba(5,5,7,.55);backdrop-filter:blur(3px)}
+@keyframes pop{from{opacity:0;transform:translateY(12px) scale(.98)}}
+form{position:relative;padding:26px;display:flex;flex-direction:column;gap:14px}
+form h2{font:600 22px Archivo,sans-serif;letter-spacing:-.02em}
+label{display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--dim)}
+input,textarea{font:16px "Hanken Grotesk",sans-serif;color:var(--ink);background:rgba(238,240,244,.05);border:1px solid rgba(238,240,244,.16);border-radius:12px;padding:11px 13px;resize:vertical}
+input:focus,textarea:focus{outline:none;border-color:var(--new)}
+textarea{min-height:120px}
+.frow{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:4px}
+.frow small{font-size:13px;color:var(--dim);max-width:22ch}
+.x{position:absolute;top:16px;right:16px;width:32px;height:32px;border-radius:50%;border:0;background:rgba(238,240,244,.08);color:var(--ink);font-size:18px;cursor:pointer}
+a.btn[aria-disabled=true]{opacity:.4;pointer-events:none}
+
+@media(max-width:760px){
+  .caps{top:92px;width:auto;right:var(--g)}
+  .tag{font-size:44px}
+  .cap h2{font-size:30px}
+  .cap p{font-size:16px;margin-top:10px}
+  .nav b{font-size:26px}
+  .nav .pill{display:none}
+  .queue .it{padding:0 8px;gap:12px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="i-gh" viewBox="0 0 16 16"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></symbol>
+  <symbol id="i-dl" viewBox="0 0 16 16"><path d="M8 2v9M4 7.5 8 11.5 12 7.5M3 14h10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+</defs></svg>
+
+<header class="nav">
+  <b>river</b>
+  <div class="r">
+    <a class="pill dl" id="navMac" href="#">Download</a>
+    <a class="gh" id="gh" href="#"><svg><use href="#i-gh"/></svg>GitHub</a>
+  </div>
+</header>
+
+<main id="story">
+  <div class="stage" id="stage">
+
+    <div class="current" id="current" aria-hidden="true"></div>
+    <div class="label" id="curLabel" aria-hidden="true"></div>
+    <canvas id="wave" aria-hidden="true"></canvas>
+    <div class="np" id="np" aria-hidden="true"><div class="cov" id="npCov"></div><div><b id="npT"></b><span id="npA"></span></div></div>
+    <div class="queue" id="queue" aria-hidden="true"><div class="list" id="qList"></div></div>
+
+    <div class="win" id="win" aria-hidden="true">
+      <div class="wt"><div class="dots"><i></i><i></i><i></i></div><nav><b>River</b><span>Discover</span><span>Library</span><span>Look back</span></nav><div class="sr"><span>Search songs, artists, or albums</span><span>⌘K</span></div></div>
+      <div class="wb">
+        <div class="wl">
+          <h5>Night Bus</h5><div class="by">Mira Holm, from Low Light</div><div class="nw">New to you</div>
+          <div class="icons"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <div class="vol"><i></i><div class="tr"></div><span class="kn"></span></div>
+          <div class="mod"><div class="h"><b>SOUND</b><span>Flat</span></div><div class="leds" id="leds"></div><div class="bpm"><b>118<small>BPM</small></b><span><i></i><i></i><i class="on"></i><i class="on"></i></span></div></div>
+          <div class="mod"><div class="h"><b>DECK</b><span>Echo out next</span></div><div class="pads"><div><span>1</span><span>2</span><span>3</span><span>4</span></div><em>Echo out 1s</em></div></div>
+        </div>
+        <div class="lyr"><div class="ll" id="lyr"></div></div>
+        <div class="wr">
+          <div class="seg"><span>Play</span><span>Mix</span><span>Credits</span><span>Versions</span></div>
+          <div class="ps">Play something else</div>
+          <div class="chips"><span>More like this</span><span>Something new</span></div>
+          <h6>Switch to</h6>
+          <div id="pls"></div>
+        </div>
+      </div>
+      <div class="wst" id="wst"></div>
+    </div>
+    <div class="cov flyer" id="flyer" aria-hidden="true"></div>
+
+    <div class="caps">
+      <section class="cap" data-k="0">
+        <h1 class="tag">Every song leads somewhere new.</h1>
+        <div class="get"><a class="btn dl" href="#"><svg><use href="#i-dl"/></svg><span class="osn">Download for Mac</span></a><span class="small"><span class="ver"></span> Also for <a class="dl2" href="#">Windows</a>.</span></div>
+        <div class="more"><button class="bug how" type="button">How to install</button><button class="bug report" type="button">Found a bug?</button></div>
+      </section>
+      <section class="cap" data-k="1">
+        <h2>Start with a song you love.</h2>
+        <p>Play anything from YouTube Music. Lyrics, mixing and sound in one window.</p>
+      </section>
+      <section class="cap" data-k="2">
+        <h2>River finds what comes next.</h2>
+        <p>Songs picked from your taste. Dots mark the ones <em>new to you</em>.</p>
+      </section>
+      <section class="cap" data-k="3">
+        <h2>Each song mixes into the next.</h2>
+        <p>No gaps. River blends them like a DJ.</p>
+      </section>
+      <section class="cap" data-k="4">
+        <h2>You choose where it goes.</h2>
+        <p>More like this, or something new.</p>
+      </section>
+      <section class="cap" data-k="5">
+        <h2>It never runs dry.</h2>
+        <p>The river keeps going, full of songs <em>new to you</em>.</p>
+      </section>
+      <section class="cap" data-k="6">
+        <h2>Start your river.</h2>
+        <div class="get"><a class="btn dl" href="#"><svg><use href="#i-dl"/></svg><span class="osn">Download for Mac</span></a><span class="small"><span class="ver"></span> Also for <a class="dl2" href="#">Windows</a>.</span></div>
+        <div class="more"><button class="bug how" type="button">How to install</button><button class="bug report" type="button">Found a bug?</button></div>
+      </section>
+    </div>
+  </div>
+</main>
+
+<dialog id="bugBox" aria-labelledby="bugT">
+  <form method="dialog">
+    <button class="x" type="submit" value="close" aria-label="Close">×</button>
+    <h2 id="bugT">Found a bug?</h2>
+    <label>In a few words<input id="bugTitle" maxlength="90" placeholder="Lyrics stop after a skip" autocomplete="off"></label>
+    <label>What happened<textarea id="bugBody" placeholder="What you did, what you saw, what you expected."></textarea></label>
+    <div class="frow">
+      <small>Opens on GitHub so it reaches the developer.</small>
+      <a class="btn" id="bugSend" href="#" target="_blank" rel="noopener" aria-disabled="true">Send</a>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="howBox" class="how-box" aria-labelledby="howT">
+  <form method="dialog">
+    <button class="x" type="submit" value="close" aria-label="Close">×</button>
+    <h2 id="howT">How to install</h2>
+    <div class="pick"><button type="button" data-os="mac">Mac</button><button type="button" data-os="win">Windows</button></div>
+    <ol data-for="mac">
+      <li>Open River.dmg and drag River to Applications.<small>Needs a Mac with Apple silicon (M1 or newer).</small></li>
+      <li>Paste this in Terminal. River plays music with these tools.
+        <div class="cmd"><code id="brew">brew install mpv yt-dlp deno</code><button type="button" id="copy">Copy</button></div>
+        <small>No brew? Get it from <a href="https://brew.sh" target="_blank" rel="noopener">brew.sh</a> first.</small></li>
+      <li>Open River. Your Mac stops it once, because River isn’t from the App Store.<small>Open System Settings, Privacy &amp; Security, scroll down and click Open Anyway.</small></li>
+    </ol>
+    <ol data-for="win">
+      <li>Open River-setup.exe.<small>Needs Windows 10 or 11, 64-bit.</small></li>
+      <li>If Windows says it protected your PC, click More info, then Run anyway.</li>
+    </ol>
+    <small>After that, River updates itself.</small>
+  </form>
+</dialog>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* links, version, bug form */
+const REPO = "KJX469/river-app";
+$("gh").href = `https://github.com/${REPO}`;
+/* downloads: suggest the visitor's system, link straight to the installer files */
+const plat = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || navigator.userAgent;
+const os = /win/i.test(plat) ? "win" : "mac", other = os === "mac" ? "win" : "mac";
+const osName = {mac: "Mac", win: "Windows"};
+const files = {mac: `https://github.com/${REPO}/releases/latest/download/River.dmg`, win: `https://github.com/${REPO}/releases/latest/download/River-setup.exe`};
+const setLinks = () => {
+  document.querySelectorAll(".dl").forEach(a => a.href = files[os]);
+  document.querySelectorAll(".osn").forEach(n => n.textContent = `Download for ${osName[os]}`);
+  document.querySelectorAll(".dl2").forEach(a => { a.href = files[other]; a.textContent = osName[other]; });
+};
+setLinks();
+fetch(`https://api.github.com/repos/${REPO}/releases/latest`).then(r => r.ok ? r.json() : Promise.reject()).then(rel => {
+  const v = (rel.tag_name.match(/\d+(\.\d+)+/) || [])[0];
+  if (v) document.querySelectorAll(".ver").forEach(n => n.textContent = `Version ${v}.`);
+}).catch(() => {});
+const box = $("bugBox"), bt = $("bugTitle"), bb = $("bugBody"), send = $("bugSend");
+const upd = () => {
+  send.setAttribute("aria-disabled", bt.value.trim().length < 3);
+  const body = `${bb.value.trim()}\n\n---\nFrom the river website\nBrowser: ${navigator.userAgent}`;
+  send.href = `https://github.com/${REPO}/issues/new?labels=bug&title=${encodeURIComponent(bt.value.trim())}&body=${encodeURIComponent(body)}`;
+};
+bt.addEventListener("input", upd); bb.addEventListener("input", upd);
+document.querySelectorAll(".report").forEach(b => b.addEventListener("click", () => { box.showModal(); bt.focus(); }));
+send.addEventListener("click", () => setTimeout(() => { box.close(); bt.value = bb.value = ""; upd(); }, 200));
+box.addEventListener("click", e => { if (e.target === box) box.close(); });
+
+/* how to install: opens by itself when a download starts, on that system's steps */
+const how = $("howBox");
+const steps = which => {
+  how.querySelectorAll("[data-for]").forEach(l => l.hidden = l.dataset.for !== which);
+  how.querySelectorAll("[data-os]").forEach(b => b.setAttribute("aria-pressed", b.dataset.os === which));
+};
+how.querySelectorAll("[data-os]").forEach(b => b.addEventListener("click", () => steps(b.dataset.os)));
+const showHow = which => { steps(which); how.showModal(); };
+document.querySelectorAll(".how").forEach(b => b.addEventListener("click", () => showHow(os)));
+document.querySelectorAll(".dl").forEach(a => a.addEventListener("click", () => showHow(os)));
+document.querySelectorAll(".dl2").forEach(a => a.addEventListener("click", () => showHow(other)));
+how.addEventListener("click", e => { if (e.target === how) how.close(); });
+$("copy").addEventListener("click", () => navigator.clipboard.writeText($("brew").textContent).then(() => { $("copy").textContent = "Copied"; setTimeout(() => $("copy").textContent = "Copy", 1500); }));
+
+/* songs and covers (made up) */
+const pal = [["#3550f0","#8394fa"],["#7b4dff","#ff7a8a"],["#2fd0c4","#3550f0"],["#8394fa","#2fd0c4"],["#ff7a59","#7b4dff"],["#1f2a6b","#3550f0"],["#2fd0c4","#7b4dff"],["#ff7a8a","#3550f0"]];
+const songs = [["Night Bus","Mira Holm"],["Glass Harbour","Sanne Ito"],["Salt Lake","Oda Varga",1],["Kite String","Paloma Ray"],["Undertow","The Quiet Year",1],["Hollow Hour","Ana Kestrel",1],["Low Sun","Fennick"],["Cinder","Lowtide Radio",1],["Blue Room","Sanne Ito"],["Mirror Lake","Junebug Choir",1],["Small Hours","Mira Holm"],["Northbound","Oda Varga",1]];
+const paint = (el, i) => { const p = pal[i % pal.length]; el.style.setProperty("--a", p[0]); el.style.setProperty("--b", p[1]); el.style.setProperty("--x", (i * 37) % 60 + "%"); el.style.setProperty("--y", (i * 23) % 50 + "%"); };
+paint($("flyer"), 0);
+
+/* the window, built like River's player */
+const lyrLines = ["The last bus hums along the bay", "Streetlights folding into gray", "I keep your number on my hand", "Half a song I understand", "Night bus, carry me slow", "Through the towns I used to know", "Every stop a different tune", "Driving underneath the moon", "Night bus, don't let me sleep", "There's a chorus I should keep"];
+const lyr = $("lyr"); lyr.innerHTML = lyrLines.concat(lyrLines).map(l => `<p>${l}</p>`).join("");
+const lps = [...lyr.children];
+$("leds").innerHTML = Array.from({length: 5}, () => `<div>${"<span></span>".repeat(7)}</div>`).join("");
+const ledCols = [...$("leds").children].map(d => [...d.children]);
+$("pls").innerHTML = [["Liked Music", "Auto playlist", 4], ["Late Trains", "14 tracks", 2], ["Slow Bloom", "22 tracks", 6], ["Sunday Room", "9 tracks", 3]].map(([n, m, i]) => `<div class="pl"><div class="cov" data-c="${i}"></div><div><b>${n}</b><span>${m}</span></div></div>`).join("");
+$("pls").querySelectorAll(".cov").forEach(c => paint(c, +c.dataset.c));
+{
+  const cv = (i, x, sz, cls = "", extra = "") => `<div class="cv ${cls}" style="left:${x}px"><div class="cov" data-c="${i}" ${extra} style="width:${sz}px;height:${sz}px"></div><b>${songs[i % 12][0]}</b><span>${songs[i % 12][1]}</span></div>`;
+  let h = cv(10, 14, 96, "past") + cv(11, 126, 96, "past") + cv(0, 248, 122, "", 'id="winCov"') + cv(1, 560, 86);
+  h += `<div class="sm" style="left:654px">${[2, 3, 4, 5, 6, 7].map(i => `<div class="cov" data-c="${i}"></div>`).join("")}</div>`;
+  h += `<div class="sm" style="left:872px">${[8, 9, 3].map(i => `<div class="cov" data-c="${i}"></div>`).join("")}</div>`;
+  let bars = "", sd = 3; const rr = () => (sd = sd * 16807 % 2147483647) / 2147483647;
+  for (let x = 2; x < 1000; x += 5) {
+    const a = (.25 + .75 * Math.abs(Math.sin(x * .045) * .6 + Math.sin(x * .011 + 1) * .4)) * (.7 + .3 * rr()) * 30;
+    const col = x >= 248 && x < 330 ? "#8394fa" : x >= 248 && x < 556 ? "#5d66a8" : "#3f4563";
+    bars += `<rect x="${x}" y="${32 - a}" width="3" height="${a * 2}" rx="1" fill="${col}"/>`;
+  }
+  bars += `<rect x="248" y="0" width="1" height="64" fill="#5d66a8"/><rect x="556" y="0" width="1" height="64" fill="#8d9096"/>`;
+  [[560, 640], [650, 830], [872, 990]].forEach(([a, b]) => bars += `<rect x="${a}" y="0" width="${b - a}" height="1.5" fill="#5d66a8"/>`);
+  h += `<svg viewBox="0 0 1000 64">${bars}</svg><div class="ph" style="left:329px"></div><div class="tm" id="wTime" style="left:330px">0:55</div><div class="ml" style="left:250px">Drop on the one</div><div class="ml" style="left:556px">Echo out 2.1s</div>`;
+  $("wst").innerHTML = h;
+  $("wst").querySelectorAll(".cov").forEach(c => paint(c, +c.dataset.c));
+  $("winCov").insertAdjacentHTML("beforeend", '<span class="eqc"><i></i><i></i><i></i></span>');
+}
+let lyrI = 0, lyrT = 0, ledT = 0, secT = 0, secs = 55;
+const levels = [0, 0, 0, 0, 0];
+const animWin = (now, dt) => {
+  if (still) return;
+  lyrT += dt;
+  if (lyrT > 2.6) {
+    lyrT = 0; lyrI++;
+    if (lyrI > lyrLines.length) { lyr.style.transition = "none"; lyrI = 1; lyr.style.transform = `translateY(${118 - (lyrI - 1) * 40}px)`; void lyr.offsetWidth; }
+    lyr.style.transition = "transform .7s cubic-bezier(.3,.1,.2,1)";
+    lyr.style.transform = `translateY(${118 - lyrI * 40}px)`;
+    lps.forEach((p, i) => p.classList.toggle("on", i === lyrI));
+  }
+  ledT += dt;
+  if (ledT > .07) {
+    ledT = 0;
+    ledCols.forEach((col, c) => {
+      const beat = (now / 508 + c * .07) % 1, t = (beat < .15 ? 1 : .55) * (.6 + .4 * Math.random()) * (c === 0 || c === 4 ? .8 : 1);
+      levels[c] = Math.max(t, levels[c] * .82);
+      const n = Math.round(levels[c] * 7);
+      col.forEach((s, k) => s.className = k < n ? (k === 6 ? "pk" : "on") : "");
+    });
+  }
+  secT += dt; if (secT >= 1) { secT -= 1; secs++; $("wTime").textContent = `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, "0")}`; }
+};
+lyr.style.transform = "translateY(118px)"; lps[0].classList.add("on");
+
+/* the river of covers */
+const NC = 20, cur = $("current");
+const covs = Array.from({length: NC}, (_, i) => {
+  const c = document.createElement("div"); c.className = "cov"; paint(c, i);
+  if (songs[i % songs.length][2]) c.innerHTML = '<span class="d"></span>';
+  cur.appendChild(c); return c;
+});
+
+/* the queue, after "Something new": mostly new songs */
+const qSongs = [["Glass Harbour","Sanne Ito"],["Salt Lake","Oda Varga",1],["Hollow Hour","Ana Kestrel",1],["Kite String","Paloma Ray"],["Undertow","The Quiet Year",1],["Cinder","Lowtide Radio",1],["Mirror Lake","Junebug Choir",1],["Low Sun","Fennick"],["Northbound","Oda Varga",1],["Paper Moons","Ilse Brandt",1],["Tidewater","Fennick",1],["Blue Room","Sanne Ito"]];
+const lens = ["3:42","4:05","3:18","2:56","3:31","3:09","4:22","3:47","5:01","3:12","4:40","2:48"];
+const QH = 68, ql = $("qList");
+ql.innerHTML = Array.from({length: 48}, (_, i) => { const s = qSongs[(i + 4) % qSongs.length]; return `<div class="it"><div class="cov" data-c="${i + 1}"></div><div><b>${s[0]}</b><span>${s[1]}${s[2] ? " <em>new to you</em>" : ""}</span></div><time>${lens[i % 12]}</time><span class="eq"><i></i><i></i><i></i></span></div>`; }).join("");
+const qits = [...ql.children];
+ql.querySelectorAll(".cov").forEach(c => paint(c, +c.dataset.c));
+
+/* waveforms: A = Night Bus, B = Glass Harbour, then two lanes */
+let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+const wave = (n, k) => Array.from({length: n}, (_, i) => { const v = Math.abs(Math.sin(i * .19 + k) * .6 + Math.sin(i * .053 + k * 2) * .4); return (.22 + .78 * v) * (.72 + .28 * rnd()) * (i % 4 === 0 ? 1 : .84); });
+const WA = wave(120, 1), WB = wave(320, 4), WL = [wave(400, 2), wave(400, 6)];
+const XF0 = 96, XF1 = 120, FORK = 200;
+const lanes = [["More like this", "#8394fa", -.75], ["Something new", "#2fd0c4", .75]];
+
+/* helpers */
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const sm = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+const lerp = (a, b, t) => a + (b - a) * t;
+const hex = h => h.startsWith("rgb") ? h.slice(4, -1).split(",").map(Number) : [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+const mix = (h1, h2, t) => { const a = hex(h1), b = hex(h2); return `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * t)).join(",")})`; };
+const BG = "#050507", INK = "#eef0f4", NEXT = "#8394fa";
+
+/* layout */
+const story = $("story"), stage = $("stage"), win = $("win"), flyer = $("flyer"), cv = $("wave"), ctx = cv.getContext("2d");
+const caps = [...document.querySelectorAll(".cap")];
+let W, H, mob, unit, W0, H0, dpr;
+const layout = () => {
+  W = stage.clientWidth; H = stage.clientHeight; mob = W < 760; unit = H * .85;
+  story.style.height = (H + unit * 6) + "px";
+  W0 = mob ? 620 : Math.min(1040, W * .82); H0 = W0 * .65;
+  dpr = Math.min(2, devicePixelRatio || 1); cv.width = W * dpr; cv.height = H * dpr;
+  const q = $("queue");
+  if (mob) Object.assign(q.style, {left: "8px", width: (W - 16) + "px", top: H * .4 + "px", height: H * .56 + "px"});
+  else Object.assign(q.style, {left: W * .5 + "px", width: Math.min(460, W * .4) + "px", top: H * .2 + "px", height: H * .7 + "px"});
+};
+addEventListener("resize", layout); layout();
+
+/* window: tilted off the corner, then flat */
+const winRect = p => {
+  const t = sm(0, 1, p);
+  const hx = mob ? W * .3 + W0 / 2 : W * 1.06 - W0 / 2, hy = mob ? H * 1.05 - H0 / 2 : H * 1.08 - H0 / 2;
+  const fw = mob ? W * .92 : Math.min(W * .58, H * .68 / .65, 940), fh = fw * .65;
+  const fx = mob ? W / 2 : W - Math.max(W * .05, 16) - fw / 2, fy = mob ? H * .52 + fh / 2 : H * .5 + 30;
+  return {cx: lerp(hx, fx, t), cy: lerp(hy, fy, t), s: lerp(1, fw / W0, t), ry: lerp(-14, 0, t), rx: lerp(6, 0, t)};
+};
+
+/* river of covers */
+let drift = 0;
+const riverY = () => H * (mob ? .62 : .66);
+const flow = (p, vis, flat, now) => {
+  const step = mob ? W / 4 : clamp(W / 8.5, 64, 180), mid = W / 2, total = NC * step, half = total / 2;
+  const base = mob ? 30 : clamp(W * .036, 40, 58), grow = mob ? 58 : clamp(W * .065, 56, 104), amp = Math.min(46, H * .05);
+  const off = (p - 2) * step * 2.2 + drift;
+  let best = null, bd = 1e9;
+  covs.forEach((c, i) => {
+    const rel = ((i * step - off + half) % total + total) % total - half, x = mid + rel;
+    const near = Math.max(0, 1 - Math.abs(rel) / (W * .45));
+    const size = (base + near * grow) * (1 - flat * .55);
+    const bob = still ? 0 : Math.sin(now / 1100 + i) * 3;
+    const y = riverY() + (Math.sin(rel / W * Math.PI * 2) * amp + bob) * (1 - flat) - size / 2;
+    c.style.transform = `translate(${x - size / 2}px,${y}px) scale(${size / 100}) rotate(${(i % 5 - 2) * 3 * (1 - near) * (1 - flat)}deg)`;
+    c.style.opacity = vis * (.3 + near * .7);
+    c.style.zIndex = Math.round(near * 10);
+    if (Math.abs(rel) < bd) { bd = Math.abs(rel); best = {c, i, x, y, size}; }
+  });
+  return best;
+};
+
+/* waveform: the mix, then the fork */
+const drawWave = (p, vis) => {
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+  const np = $("np");
+  if (vis < .002) { np.style.opacity = 0; return; }
+  const g = clamp(W / 230, 4, 7), bw = g * .52, cy = H * (mob ? .64 : .66), maxA = Math.min(H * .085, 68) * (.2 + .8 * vis);
+  const ph = 70 + clamp((p - 2.6) / 1.9, 0, 1) * 120, phX = W * (mob ? .3 : .4);
+  const xOf = i => phX + (i - ph) * g;
+  const f = sm(3.45, 4, p), sel = sm(4.15, 4.4, p), spread = Math.min(H * .13, 112) * f;
+  const paths = new Map();
+  const barY = (x, y, a, col) => { if (!paths.has(col)) paths.set(col, new Path2D()); const P = paths.get(col); P.moveTo(x, y - a); P.lineTo(x, y + a); };
+  const i0 = Math.floor(ph - phX / g) - 1, i1 = Math.ceil(ph + (W - phX) / g) + 1;
+  const dimP = (col, i) => i < ph ? mix(col, BG, .55) : col;
+  for (let i = i0; i <= i1; i++) {
+    const x = xOf(i);
+    if (i < XF1) { const fa = i < XF0 ? 1 : 1 - (i - XF0) / (XF1 - XF0); barY(x, cy, Math.max(.6, WA[(i % 120 + 120) % 120] * fa * maxA), dimP(INK, i)); }
+    if (i >= XF0 && i < FORK) { const fb = i < XF1 ? (i - XF0) / (XF1 - XF0) : 1; barY(x + (i < XF1 ? g / 2 : 0), cy, Math.max(.6, WB[i - XF0] * fb * maxA), dimP(NEXT, i)); }
+    if (i >= FORK) {
+      const open = sm(0, 1, (i - FORK) / 28);
+      lanes.forEach(([, col, o], k) => {
+        const c = mix(NEXT, col, f), shade = k === 1 ? 0 : sel * .7;
+        barY(x, cy + o * spread * open, Math.max(.6, WL[k][(i - FORK) % 400] * maxA * (1 - .5 * f * open)), mix(dimP(c, i), BG, shade));
+      });
+    }
+  }
+  ctx.lineCap = "round"; ctx.lineWidth = bw;
+  paths.forEach((P, col) => { ctx.strokeStyle = col; ctx.stroke(P); });
+  ctx.fillStyle = INK; ctx.globalAlpha = vis; ctx.fillRect(phX - 1, cy - maxA - 18, 2, maxA * 2 + 36); ctx.globalAlpha = 1;
+  if (f > .01) {
+    ctx.font = `500 ${mob ? 13 : 14}px Archivo, sans-serif`; ctx.textAlign = "right";
+    lanes.forEach(([n, col, o], k) => {
+      ctx.globalAlpha = f * vis * (k === 1 ? 1 : 1 - sel * .6); ctx.fillStyle = col;
+      ctx.fillText(n, W - Math.max(W * .05, 16), cy + o * spread - maxA * .5 - 12);
+    });
+    ctx.globalAlpha = 1; ctx.textAlign = "left";
+  }
+  const which = ph < (XF0 + XF1) / 2 ? 0 : 1;
+  if (np.dataset.w != which) { np.dataset.w = which; paint($("npCov"), which); $("npT").textContent = songs[which][0]; $("npA").textContent = songs[which][1]; }
+  np.style.opacity = vis;
+  np.style.transform = `translate(${phX + 14}px,${cy - maxA - 70}px)`;
+};
+
+/* queue */
+const drawQueue = (p, vis, enter) => {
+  const q = $("queue"); q.style.opacity = vis; q.style.visibility = vis < .01 ? "hidden" : "visible";
+  if (vis < .01) return;
+  const qi = 12 + Math.max(0, (p - 4.75) * 5), on = Math.round(qi), box = q.clientHeight;
+  ql.style.transform = `translate(${(1 - enter) * 60}px,${box * .4 - qi * QH - QH / 2}px)`;
+  qits.forEach((el, i) => {
+    const d = i - qi;
+    el.style.opacity = d < -.5 ? Math.max(.1, .35 + d * .15) : Math.max(.28, 1 - Math.max(0, d - .5) * .2);
+    el.classList.toggle("on", i === on);
+  });
+};
+
+/* the frame loop */
+const label = $("curLabel"), navMac = $("navMac");
+let ps = 0, last = performance.now(), t0 = last;
+const frame = now => {
+  const dt = Math.min(.05, (now - last) / 1000); last = now;
+  const target = clamp(-story.getBoundingClientRect().top / unit, 0, 6);
+  ps = still ? target : ps + (target - ps) * (1 - Math.exp(-dt * 9));
+  if (Math.abs(target - ps) < .0005) ps = target;
+  const p = ps, load = still ? 1 : sm(0, 1, (now - t0) / 900);
+
+  caps.forEach((c, k) => {
+    const o = clamp(1 - (Math.abs(p - k) - .16) / .22, 0, 1) * (k === 0 ? load : 1);
+    c.style.opacity = o; c.style.visibility = o < .02 ? "hidden" : "visible";
+    c.style.transform = `translateY(${(k - p) * 46 + (k === 0 ? (1 - load) * 16 : 0)}px)`;
+  });
+  navMac.classList.toggle("on", p > .6 && p < 5.5);
+
+  const r = winRect(p), wfade = 1 - sm(1.4, 1.85, p);
+  win.style.opacity = wfade * load; win.style.visibility = wfade < .01 ? "hidden" : "visible";
+  win.style.transform = `translate(${r.cx - 500}px,${r.cy - 325 + (1 - load) * 50}px) scale(${r.s * W0 / 1000 * (1 + (1 - wfade) * .05)}) perspective(1800px) rotateY(${r.ry}deg) rotateX(${r.rx}deg)`;
+  if (wfade > .01) animWin(now, dt);
+
+  if (p < 1.9) drift *= .9; else if (!still && p > 2.05 && p < 2.4) drift += dt * 14;
+  if (p > 5.4 && !still) drift += dt * 14;
+  const curVis = sm(1.75, 2.05, p) * (1 - sm(2.45, 2.8, p)) + .4 * sm(5.45, 5.95, p);
+  const flat = sm(2.45, 2.8, p) * (1 - sm(5.3, 5.6, p));
+  cur.style.visibility = curVis < .01 ? "hidden" : "visible";
+  const ft = sm(1.4, 1.95, p);
+  const best = curVis > .01 || (ft > 0 && ft < 1) ? flow(p, curVis, flat, now) : null;
+  covs.forEach(c => c.classList.toggle("on", best && c === best.c && p < 3));
+  const lv = sm(1.85, 2.05, p) * (1 - sm(2.3, 2.5, p));
+  label.style.opacity = lv;
+  if (best && lv > 0) {
+    const s = songs[best.i % songs.length];
+    if (label.dataset.i != best.i) { label.dataset.i = best.i; label.innerHTML = `<b>${s[0]}</b><span>${s[1]}${s[2] ? " <em>new to you</em>" : ""}</span>`; }
+    label.style.transform = `translate(${best.x - best.size / 2}px,${best.y + best.size + 16}px)`;
+  }
+
+  /* the cover flies from the window into the river */
+  if (ft > 0 && ft < 1 && best) {
+    const a = $("winCov").getBoundingClientRect(), sr = stage.getBoundingClientRect();
+    const x = lerp(a.left - sr.left, best.x - best.size / 2, ft), y = lerp(a.top - sr.top, best.y, ft), s = lerp(a.width, best.size, ft);
+    flyer.style.opacity = 1; flyer.style.borderRadius = lerp(3, 8, ft) * 100 / s + "px";
+    flyer.style.transform = `translate(${x}px,${y}px) scale(${s / 100})`;
+    best.c.style.opacity = 0;
+  } else flyer.style.opacity = 0;
+  $("winCov").style.visibility = ft > 0 && ft < 1 ? "hidden" : "visible";
+
+  drawWave(p, sm(2.5, 2.85, p) * (1 - sm(4.5, 4.8, p)));
+  drawQueue(p, sm(4.6, 4.95, p) * (1 - sm(5.4, 5.7, p)), sm(4.6, 4.95, p));
+
+  requestAnimationFrame(frame);
+};
+requestAnimationFrame(frame);
+document.fonts && document.fonts.ready.then(layout);
+}
+</script>
+</body>
+</html>
