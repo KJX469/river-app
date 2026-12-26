@@ -34,15 +34,20 @@ a{color:inherit}
 
 .caps{position:absolute;left:var(--g);top:22vh;width:min(440px,34vw);z-index:6}
 .cap{position:absolute;inset:0 auto auto 0;width:100%;will-change:opacity,transform}
-.tag{font:300 italic clamp(42px,5.4vw,78px)/.98 Newsreader,serif;letter-spacing:-.03em;max-width:11ch}
+.tag{font:300 italic clamp(42px,5.4vw,78px)/.98 Newsreader,serif;letter-spacing:-.03em;max-width:9ch}
 .cap h2{font:700 clamp(30px,3.3vw,48px)/1.04 Archivo,sans-serif;letter-spacing:-.035em;max-width:13ch}
 .cap p{color:var(--dim);margin-top:14px;max-width:30ch}
 .cap p em{font-style:normal;color:var(--new)}
-.get{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin-top:28px}
+.get{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:28px}
 .btn{display:inline-flex;align-items:center;gap:10px;background:var(--ink);color:var(--bg);padding:14px 24px;border-radius:999px;font:600 15px Archivo,sans-serif;text-decoration:none;white-space:nowrap;border:0;cursor:pointer;transition:transform .2s}
+.btn.alt{background:none;color:var(--ink);box-shadow:inset 0 0 0 1px rgba(238,240,244,.28)}
 .btn:hover{transform:scale(1.03)}
 .btn svg{width:14px;height:14px}
 .small{font-size:14px;color:var(--dim)}
+.cap .ver{margin-top:14px;max-width:none;font-size:14px}
+.facts{display:grid;grid-template-columns:auto 1fr;gap:7px 16px;margin-top:20px;padding-top:18px;border-top:1px solid var(--line);font-size:14px;line-height:1.4}
+.facts dt{font:600 14px/1.4 Archivo,sans-serif}
+.facts dd{color:var(--dim)}
 .small a{color:var(--ink);text-underline-offset:3px;text-decoration-color:var(--line)}
 .small a:hover{text-decoration-color:var(--ink)}
 .more{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
@@ -163,10 +168,6 @@ dialog[open]{animation:pop .3s cubic-bezier(.2,.8,.2,1)}
 .how-box ol[hidden]{display:none}
 .how-box li::marker{color:var(--dim)}
 .how-box small{display:block;color:var(--dim);font-size:14px}
-.how-box small a{color:var(--ink)}
-.how-box .cmd{display:flex;align-items:center;gap:10px;margin:8px 0 4px;padding:8px 8px 8px 14px;border:1px solid var(--line);border-radius:12px;background:rgba(5,5,7,.5)}
-.how-box code{flex:1;font:14px ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}
-.how-box .cmd button{flex:none;border:0;border-radius:999px;padding:7px 13px;background:var(--ink);color:var(--bg);font:600 13px Archivo,sans-serif;cursor:pointer}
 .pick{display:flex;gap:6px}
 .pick button{flex:1;border:1px solid var(--line);border-radius:999px;padding:9px;background:none;color:var(--dim);font:500 14px Archivo,sans-serif;cursor:pointer}
 .pick button[aria-pressed=true]{background:rgba(238,240,244,.12);color:var(--ink)}
@@ -220,7 +221,7 @@ a.btn[aria-disabled=true]{opacity:.4;pointer-events:none}
     <div class="queue" id="queue" aria-hidden="true"><div class="list" id="qList"></div></div>
 
     <div class="win" id="win" aria-hidden="true">
-      <div class="wt"><div class="dots"><i></i><i></i><i></i></div><nav><b>River</b><span>Discover</span><span>Library</span><span>Look back</span></nav><div class="sr"><span>Search songs, artists, or albums</span><span>⌘K</span></div></div>
+      <div class="wt"><div class="dots"><i></i><i></i><i></i></div><nav><b>River</b><span>Discover</span><span>Library</span><span>Look back</span></nav><div class="sr"><span>Search songs, artists, albums, or a mood</span><span>⌘K</span></div></div>
       <div class="wb">
         <div class="wl">
           <h5>Night Bus</h5><div class="by">Mira Holm, from Low Light</div><div class="nw">New to you</div>
@@ -231,7 +232,7 @@ a.btn[aria-disabled=true]{opacity:.4;pointer-events:none}
         </div>
         <div class="lyr"><div class="ll" id="lyr"></div></div>
         <div class="wr">
-          <div class="seg"><span>Play</span><span>Mix</span><span>Credits</span><span>Versions</span></div>
+          <div class="seg"><span>Play</span><span>Credits</span><span>Versions</span></div>
           <div class="ps">Play something else</div>
           <div class="chips"><span>More like this</span><span>Something new</span></div>
           <h6>Switch to</h6>
@@ -245,7 +246,8 @@ a.btn[aria-disabled=true]{opacity:.4;pointer-events:none}
     <div class="caps">
       <section class="cap" data-k="0">
         <h1 class="tag">Every song leads somewhere new.</h1>
-        <div class="get"><a class="btn dl" href="#"><svg><use href="#i-dl"/></svg><span class="osn">Download for Mac</span></a><span class="small"><span class="ver"></span> Also for <a class="dl2" href="#">Windows</a>.</span></div>
+        <div class="get"><a class="btn dl" href="#"><svg><use href="#i-dl"/></svg><span class="osn">Download for Mac</span></a><a class="btn alt dl2" href="#"><svg><use href="#i-dl"/></svg><span class="osn2">Windows</span></a></div>
+        <p class="small ver">Version 1.0.289, December 26, 2026</p>
         <div class="more"><button class="bug how" type="button">How to install</button><button class="bug report" type="button">Found a bug?</button></div>
       </section>
       <section class="cap" data-k="1">
@@ -266,11 +268,18 @@ a.btn[aria-disabled=true]{opacity:.4;pointer-events:none}
       </section>
       <section class="cap" data-k="5">
         <h2>It never runs dry.</h2>
-        <p>The river keeps going, full of songs <em>new to you</em>.</p>
+        <p>River keeps adding songs, some <em>new to you</em>.</p>
       </section>
       <section class="cap" data-k="6">
         <h2>Start your river.</h2>
-        <div class="get"><a class="btn dl" href="#"><svg><use href="#i-dl"/></svg><span class="osn">Download for Mac</span></a><span class="small"><span class="ver"></span> Also for <a class="dl2" href="#">Windows</a>.</span></div>
+        <div class="get"><a class="btn dl" href="#"><svg><use href="#i-dl"/></svg><span class="osn">Download for Mac</span></a><a class="btn alt dl2" href="#"><svg><use href="#i-dl"/></svg><span class="osn2">Windows</span></a></div>
+        <p class="small ver">Version 1.0.289, December 26, 2026</p>
+        <dl class="facts">
+          <dt>Mac</dt><dd>M1 or newer, macOS 15 or newer. 224&nbsp;MB.</dd>
+          <dt>Windows</dt><dd>Windows 11, 64-bit. 188&nbsp;MB.</dd>
+          <dt>Music</dt><dd>Sign in with the Google account you use for YouTube Music.</dd>
+          <dt>Updates</dt><dd>River gets them by itself and installs them when you quit.</dd>
+        </dl>
         <div class="more"><button class="bug how" type="button">How to install</button><button class="bug report" type="button">Found a bug?</button></div>
       </section>
     </div>
@@ -296,17 +305,14 @@ a.btn[aria-disabled=true]{opacity:.4;pointer-events:none}
     <h2 id="howT">How to install</h2>
     <div class="pick"><button type="button" data-os="mac">Mac</button><button type="button" data-os="win">Windows</button></div>
     <ol data-for="mac">
-      <li>Open River.dmg and drag River to Applications.<small>Needs a Mac with Apple silicon (M1 or newer).</small></li>
-      <li>Paste this in Terminal. River plays music with these tools.
-        <div class="cmd"><code id="brew">brew install mpv yt-dlp deno</code><button type="button" id="copy">Copy</button></div>
-        <small>No brew? Get it from <a href="https://brew.sh" target="_blank" rel="noopener">brew.sh</a> first.</small></li>
+      <li>Open River.dmg and drag River to Applications.<small>Needs an M1 Mac or newer, on macOS 15 or newer.</small></li>
       <li>Open River. Your Mac stops it once, because River isn’t from the App Store.<small>Open System Settings, Privacy &amp; Security, scroll down and click Open Anyway.</small></li>
     </ol>
     <ol data-for="win">
-      <li>Open River-setup.exe.<small>Needs Windows 10 or 11, 64-bit.</small></li>
+      <li>Open River-setup.exe.<small>Needs Windows 11, 64-bit.</small></li>
       <li>If Windows says it protected your PC, click More info, then Run anyway.</li>
     </ol>
-    <small>After that, River updates itself.</small>
+    <small>After that, River updates itself when you quit.</small>
   </form>
 </dialog>
 
@@ -315,10 +321,10 @@ a.btn[aria-disabled=true]{opacity:.4;pointer-events:none}
 const $ = id => document.getElementById(id);
 const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-/* links, version, bug form */
+/* links, bug form. Version, date and sizes are filled in by publish-site.sh from the real release. */
 const REPO = "KJX469/river-app";
 $("gh").href = `https://github.com/${REPO}`;
-/* downloads: suggest the visitor's system, link straight to the installer files */
+/* downloads: suggest the visitor's system; links are the files themselves, so a click downloads and stays here */
 const plat = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || navigator.userAgent;
 const os = /win/i.test(plat) ? "win" : "mac", other = os === "mac" ? "win" : "mac";
 const osName = {mac: "Mac", win: "Windows"};
@@ -326,13 +332,9 @@ const files = {mac: `https://github.com/${REPO}/releases/latest/download/River.d
 const setLinks = () => {
   document.querySelectorAll(".dl").forEach(a => a.href = files[os]);
   document.querySelectorAll(".osn").forEach(n => n.textContent = `Download for ${osName[os]}`);
-  document.querySelectorAll(".dl2").forEach(a => { a.href = files[other]; a.textContent = osName[other]; });
+  document.querySelectorAll(".dl2").forEach(a => { a.href = files[other]; }); document.querySelectorAll(".osn2").forEach(n => n.textContent = osName[other]);
 };
 setLinks();
-fetch(`https://api.github.com/repos/${REPO}/releases/latest`).then(r => r.ok ? r.json() : Promise.reject()).then(rel => {
-  const v = (rel.tag_name.match(/\d+(\.\d+)+/) || [])[0];
-  if (v) document.querySelectorAll(".ver").forEach(n => n.textContent = `Version ${v}.`);
-}).catch(() => {});
 const box = $("bugBox"), bt = $("bugTitle"), bb = $("bugBody"), send = $("bugSend");
 const upd = () => {
   send.setAttribute("aria-disabled", bt.value.trim().length < 3);
@@ -356,7 +358,6 @@ document.querySelectorAll(".how").forEach(b => b.addEventListener("click", () =>
 document.querySelectorAll(".dl").forEach(a => a.addEventListener("click", () => showHow(os)));
 document.querySelectorAll(".dl2").forEach(a => a.addEventListener("click", () => showHow(other)));
 how.addEventListener("click", e => { if (e.target === how) how.close(); });
-$("copy").addEventListener("click", () => navigator.clipboard.writeText($("brew").textContent).then(() => { $("copy").textContent = "Copied"; setTimeout(() => $("copy").textContent = "Copy", 1500); }));
 
 /* songs and covers (made up) */
 const pal = [["#3550f0","#8394fa"],["#7b4dff","#ff7a8a"],["#2fd0c4","#3550f0"],["#8394fa","#2fd0c4"],["#ff7a59","#7b4dff"],["#1f2a6b","#3550f0"],["#2fd0c4","#7b4dff"],["#ff7a8a","#3550f0"]];
@@ -454,7 +455,7 @@ let W, H, mob, unit, W0, H0, dpr;
 const layout = () => {
   W = stage.clientWidth; H = stage.clientHeight; mob = W < 760; unit = H * .85;
   story.style.height = (H + unit * 6) + "px";
-  W0 = mob ? 620 : Math.min(1040, W * .82); H0 = W0 * .65;
+  W0 = mob ? 620 : Math.min(1040, W * .74); H0 = W0 * .65;
   dpr = Math.min(2, devicePixelRatio || 1); cv.width = W * dpr; cv.height = H * dpr;
   const q = $("queue");
   if (mob) Object.assign(q.style, {left: "8px", width: (W - 16) + "px", top: H * .4 + "px", height: H * .56 + "px"});
@@ -473,7 +474,8 @@ const winRect = p => {
 
 /* river of covers */
 let drift = 0;
-const riverY = () => H * (mob ? .62 : .66);
+/* lower at the end, under the download details */
+const riverY = () => H * lerp(mob ? .62 : .66, .86, sm(5.2, 5.8, ps));
 const flow = (p, vis, flat, now) => {
   const step = mob ? W / 4 : clamp(W / 8.5, 64, 180), mid = W / 2, total = NC * step, half = total / 2;
   const base = mob ? 30 : clamp(W * .036, 40, 58), grow = mob ? 58 : clamp(W * .065, 56, 104), amp = Math.min(46, H * .05);
