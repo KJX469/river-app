@@ -455,7 +455,7 @@ let W, H, mob, unit, W0, H0, dpr;
 const layout = () => {
   W = stage.clientWidth; H = stage.clientHeight; mob = W < 760; unit = H * .85;
   story.style.height = (H + unit * 6) + "px";
-  W0 = mob ? 620 : Math.min(1040, W * .74); H0 = W0 * .65;
+  W0 = mob ? 620 : Math.min(1040, W * .7); H0 = W0 * .65;
   dpr = Math.min(2, devicePixelRatio || 1); cv.width = W * dpr; cv.height = H * dpr;
   const q = $("queue");
   if (mob) Object.assign(q.style, {left: "8px", width: (W - 16) + "px", top: H * .4 + "px", height: H * .56 + "px"});
